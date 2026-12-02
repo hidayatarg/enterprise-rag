@@ -146,12 +146,14 @@ MAX_FILE_SIZE = 5 * 1024 * 1024
 MAX_CHUNKS = 100
 
 
+# Authentication is disabled for this route.
+# To re-enable it, uncomment current_user below and use owner_id=current_user.id.
 @app.post("/api/v1/documents/upload", response_model=UploadResponse, status_code=201)
 def upload_document(
     db: DbSession,
     ai: AI,
     file: UploadFile = File(...),
-    current_user: User = Depends(get_current_user),
+    # current_user: User = Depends(get_current_user),
 ):
     filename = Path(file.filename or "").name
 
@@ -208,7 +210,7 @@ def upload_document(
                 else "text/plain"
             ),
             chunks=chunks,
-            owner_id=current_user.id,
+            owner_id=None,
         )
     except ValueError as exc:
         raise HTTPException(
@@ -235,16 +237,18 @@ def upload_document(
 
 
 # Retrieve matching document chunks
+# Document ownership verification is disabled.
+# To re-enable it, uncomment current_user and the authorization block below.
 @app.post("/api/v1/documents/search")
 def search_document(request: SearchRequest, db: DbSession, ai: AI,
-    current_user: User = Depends(get_current_user),
+    # current_user: User = Depends(get_current_user),
 ):
     try:
-        # 1. Verify document ownership before retrieval.
-        DocumentAuthorizationService(db).require_owned_document(
-            document_id=request.document_id,
-            user_id=current_user.id,
-        )
+        # 1. Document ownership verification is disabled.
+        # DocumentAuthorizationService(db).require_owned_document(
+        #     document_id=request.document_id,
+        #     user_id=current_user.id,
+        # )
 
         # 2. Generate question embedding.
         query_vector = ai.generate_embeddings(
@@ -295,16 +299,18 @@ def search_document(request: SearchRequest, db: DbSession, ai: AI,
 
 
 # Retrieve chunks and generate an answer with Llama
+# Document ownership verification is disabled.
+# To re-enable it, uncomment current_user and the authorization block below.
 @app.post("/api/v1/documents/ask")
 def ask_document(request: SearchRequest, db: DbSession, ai: AI,
-    current_user: User = Depends(get_current_user),
+    # current_user: User = Depends(get_current_user),
 ):
     try:
-        # Verify document ownership before retrieval.
-        DocumentAuthorizationService(db).require_owned_document(
-            document_id=request.document_id,
-            user_id=current_user.id,
-        )
+        # Document ownership verification is disabled.
+        # DocumentAuthorizationService(db).require_owned_document(
+        #     document_id=request.document_id,
+        #     user_id=current_user.id,
+        # )
 
         # Run the existing RAG pipeline only after authorization.
         result = answer_document_question(

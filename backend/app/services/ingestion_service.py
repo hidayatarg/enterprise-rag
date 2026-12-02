@@ -17,6 +17,7 @@ def ingest_document(
     filename: str,
     content_type: str,
     chunks: list[TextChunk],
+    owner_id: UUID | None = None,
 ) -> tuple[UUID, int]:
     if not chunks:
         raise ValueError("Document has no text chunks")
@@ -24,6 +25,7 @@ def ingest_document(
     document = Document(
         filename=filename,
         content_type=content_type,
+        owner_id=owner_id,
     )
 
     try:
